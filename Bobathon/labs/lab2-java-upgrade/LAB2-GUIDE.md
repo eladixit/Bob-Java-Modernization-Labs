@@ -39,7 +39,7 @@ Upgrading a Java application from an older LTS version (like Java 8) to a modern
 You'll use **Bob V2's Java Modernization workflow** with the **Java Upgrade** sub-type to move the pharmacy app from Java 8 to Java 21 and Jakarta EE 10.
 
 - **Before**: Liberty Runtime, Java 8, Struts 2.5.x
-- **After**: Liberty Runtime, Java 21, Struts 7.x, Jakarta EE 10
+- **After**: Liberty Runtime, Java 21, Struts 2.5.x, Jakarta EE 10
 
 ## Learning Objectives
 
@@ -47,7 +47,6 @@ By the end of this lab, you will:
 - Configure a Java Upgrade workflow with target distribution, Java version, and Jakarta EE version
 - Observe Bob's mid-workflow CVE scan and remediation prompt
 - Understand the interactive approval flow for dependency management changes
-- Recognize the major Struts version jump (2.5.x → 7.x) and the ActionSupport import change it triggers
 - Review Bob's visual modernization summary and per-task cost/token breakdown
 
 ---
@@ -133,8 +132,7 @@ Watch for these during the lab — they're worth understanding and demonstrating
 - **Structured config screen** for the upgrade: Java Distribution, target Java Version, and Jakarta EE Version dropdowns (new in V2).
 - **Autonomous Java install**: the workflow installs the requested target Java version (Semeru 21) via SDKMAN! without asking — no manual installation needed.
 - **Mid-workflow CVE scan**: after applying the upgrade recipes, Bob scans all dependencies for known CVEs and prompts Yes/No to fix them.
-- **Interactive approval flow**: each significant `pom.xml` change (e.g. the javassist dependency management block) is proposed with rationale before being applied.
-- **Large-scale automated refactor**: the Struts 2.5.x → 7.x jump involves rewriting `com.opensymphony.xwork2.ActionSupport` imports to `org.apache.struts2.ActionSupport` across all action classes — Bob handles this automatically.
+- **Interactive approval flow**: each significant `pom.xml` change is proposed with rationale before being applied.
 - **Per-task cost/token breakdown + visual modernization summary** at the end of the workflow.
 
 ---
@@ -263,30 +261,13 @@ Bob will iterate through issues found in the codebase. For each, it will explain
 
 ---
 
-#### 6. Upgrade — Mid-Workflow CVE Scan ⭐ *V2 feature*
-
-After the initial upgrade and build validation complete, Bob scans all project dependencies against the OSV vulnerability database.
-
-- Bob will report the number of vulnerabilities found (typically **~13 CVEs** across `struts2-core`, `commons-io`, `commons-lang3`).
-- When prompted **"Do you want to start a subtask to fix the detected vulnerabilities?"**, click **Yes**.
-
-![CVE scan subtask prompt asking to fix detected vulnerabilities](screenshots/screenshot-2026-07-10-at-2.36.45-pm.png)
-
-Bob will:
-- Upgrade `struts2-core` from 2.5.x to **7.2.1**
-- Upgrade `struts2-convention-plugin`
-- Add `commons-io` and `commons-lang3` dependency overrides
-- Rewrite ActionSupport imports across all action classes (`com.opensymphony.xwork2` → `org.apache.struts2`)
-
----
-
-#### 7. Validate — Final Build Verification
+#### 6. Validate — Final Build Verification
 
 Bob runs `mvn clean compile` under Java 21 to confirm the upgraded code builds cleanly. Monitor the output in the chat — you should see `BUILD SUCCESS`.
 
 ---
 
-#### 8. Validate — Modernization Summary ⭐ *V2 feature*
+#### 7. Validate — Modernization Summary ⭐ *V2 feature*
 
 Once all subtasks complete, Bob will display a **visual modernization summary**. Review it to confirm:
 
@@ -306,7 +287,6 @@ Bob also prints a **per-task cost and token breakdown** — total cost is typica
 
 Bob's automated namespace changes are a key learning moment. Open a few of the modified files under `src/main/java/com/pharmacy/action/` and look for:
 
-- `import com.opensymphony.xwork2.ActionSupport;` → `import org.apache.struts2.ActionSupport;`
 - Any `javax.*` → `jakarta.*` import swaps
 
 ### Compile check
@@ -331,7 +311,7 @@ Prompt Bob in the chat to start the application:
 
 Once the application is running, confirm functionality by navigating to:
 ```
-http://localhost:9081/simple.war/dashboard
+http://localhost:9081/simple-pharmacy/dashboard
 ```
 
 > **Tip:** If you encounter any errors starting the application, paste the output directly into the Bob chat for debugging.
@@ -380,16 +360,7 @@ http://localhost:9081/simple.war/dashboard
 
 ---
 
-## Issue 5: Compile Failures After ActionSupport Rewrite
-
-**Symptom:** After the Struts upgrade, `mvn compile` reports "cannot find symbol" errors for `ActionSupport` or related Struts classes.
-
-**Solution:** Bob usually handles all import rewrites automatically. If it missed one, ask Bob in the chat to:
-> *"Check for any remaining `com.opensymphony.xwork2` imports and update them to `org.apache.struts2`."*
-
----
-
-## Issue 6: Jakarta vs javax Confusion
+## Issue 5: Jakarta vs javax Confusion
 
 **Symptom:** Runtime errors about missing `javax.servlet.*` or similar.
 
@@ -416,7 +387,6 @@ Congratulations — you've completed the Java Upgrade lab using Bob V2's Java Mo
 - ✅ Allowing Bob to apply OpenRewrite recipes and resolve build issues agentically
 - ✅ Approving dependency changes through the interactive flow
 - ✅ Handling the mid-workflow CVE scan prompt and vulnerability remediation
-- ✅ Recognizing large-scale refactors like the Struts 2 → 7 ActionSupport import rewrite
 - ✅ Reviewing the final modernization summary and validating the running application
 
 Ready for Lab 3 (UI Modernization) next.
