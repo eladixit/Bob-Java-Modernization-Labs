@@ -234,7 +234,7 @@ Use Bob's Java Modernization workflow to migrate the pharmacy app from Tradition
 
    ![AMA migration plan path input panel](screenshots/screenshot-2026-07-10-at-1.01.39-pm.png)
 
-5. **Upgrade — Interactive approval flow** ⭐ *V2 feature*
+5. **Upgrade — Interactive approval flow**
 
    Bob will identify migration issues one at a time. For each issue it will:
    - Explain the root cause
@@ -256,8 +256,12 @@ Use Bob's Java Modernization workflow to migrate the pharmacy app from Tradition
 
    **Expected issues on this project** (may vary):
    - Javassist charset warning (dependency exclusion + upgrade)
+
+      `Fix "Avoid using default charset when the output stream is a PrintStream" rule` -> `Yes, upgrade javassist to 3.29.2-GA via an explicit dependency override in pom.xml`
+
    - OGNL SecurityManager conflict (dependency upgrade + JVM options file)
-   - Liberty class-loading / CDI conflict (`server.xml` adjustments)
+
+      `Fix "The default value of the java.security.manager system property has been changed to disallow" rule` -> `False positive, no changes necessary.`
 
 6. **Upgrade — Deployment**
    - After all fixes are applied, the workflow will build the app and deploy it to Liberty.
@@ -280,9 +284,16 @@ Open a browser and go to:
 http://localhost:9080/simple-pharmacy.war/
 ```
 
+If Bob adds an explicit context root (`context-root="/simple-pharmacy"`), then the url will be:
+```
+http://localhost:9080/simple-pharmacy/dashboard
+```
+
+
 You should see the pharmacy dashboard with data (prescriptions, orders, medicines).
 
 ![Pharmacy dashboard running on Liberty at localhost:9080](screenshots/screenshot-2026-07-10-at-1.29.38-pm.png)
+
 
 Try navigating to each page to confirm the full app works:
 - `http://localhost:9080/simple-pharmacy.war/dashboard`
