@@ -14,9 +14,8 @@
     <description>A simple pharmacy management system using Struts 2 and WebSphere</description>
 
     <properties>
+        <maven.compiler.target>21</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <maven.compiler.source>1.8</maven.compiler.source>
-        <maven.compiler.target>1.8</maven.compiler.target>
         <struts2.version>2.5.30</struts2.version>
     </properties>
 
@@ -72,6 +71,15 @@
             <version>3.1.26</version>
         </dependency>
 
+        <!-- Override transitive javassist from ognl: 3.20.0-GA uses PrintWriter(OutputStream)
+             constructors that ignore the stream's charset, flagged under JEP 400 (Java 18+).
+             3.30.2-GA resolves this by using charset-aware APIs. -->
+        <dependency>
+            <groupId>org.javassist</groupId>
+            <artifactId>javassist</artifactId>
+            <version>3.30.2-GA</version>
+        </dependency>
+
         <!-- Override ASM bundled in struts2-convention-plugin to support Java 21 class files (major version 65) -->
         <dependency>
             <groupId>org.ow2.asm</groupId>
@@ -96,18 +104,25 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.8.1</version>
+                <version>3.15.0</version>
                 <configuration>
-                    <source>1.8</source>
-                    <target>1.8</target>
+                    <release>21</release>
                 </configuration>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-war-plugin</artifactId>
-                <version>3.3.1</version>
+                <version>3.5.1</version>
                 <configuration>
                     <failOnMissingWebXml>false</failOnMissingWebXml>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>io.openliberty.tools</groupId>
+                <artifactId>liberty-maven-plugin</artifactId>
+                <version>3.11.3</version>
+                <configuration>
+                    <serverName>pharmacyServer</serverName>
                 </configuration>
             </plugin>
         </plugins>

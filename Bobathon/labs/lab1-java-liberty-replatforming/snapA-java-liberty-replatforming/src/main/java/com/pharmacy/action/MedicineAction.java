@@ -3,9 +3,11 @@ package com.pharmacy.action;
 import com.opensymphony.xwork2.ActionSupport;
 import com.pharmacy.model.Medicine;
 import com.pharmacy.repository.MedicineRepository;
+import java.io.Serial;
 import java.util.List;
 
 public class MedicineAction extends ActionSupport {
+    @Serial
     private static final long serialVersionUID = 1L;
     
     private String medicineId;

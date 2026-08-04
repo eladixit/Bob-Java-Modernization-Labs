@@ -5,9 +5,11 @@ import com.pharmacy.model.Order;
 import com.pharmacy.model.Prescription;
 import com.pharmacy.repository.OrderRepository;
 import com.pharmacy.repository.PrescriptionRepository;
+import java.io.Serial;
 import java.util.List;
 
 public class DashboardAction extends ActionSupport {
+    @Serial
     private static final long serialVersionUID = 1L;
     
     private List<Prescription> pendingPrescriptions;
